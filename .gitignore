@@ -1,3 +1,4 @@
 .env
 .papermind_venv/
 CLAUDE.md
+__pycache__

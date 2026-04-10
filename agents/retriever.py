@@ -41,9 +41,9 @@ def fetch_papers(topic: str) -> list[dict]:
         response = requests.get(base_url, params=params, headers=headers)
         response.raise_for_status()
         data = response.json()
-        return data.get("data", [])
+        
+        # Filter out papers without abstracts
+        return [paper for paper in data.get("data", []) if paper.get("abstract") is not None]  
     except requests.exceptions.RequestException as e:
         print(f"Error fetching papers: {e}")
         return MOCK_PAPER_DATA
-    
-print(fetch_papers("neural networks"))
