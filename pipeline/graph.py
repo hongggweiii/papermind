@@ -1,5 +1,7 @@
 from typing import TypedDict
 
+from langgraph.graph import END, START, StateGraph
+
 from agents.critic import critic_score
 from agents.retriever import fetch_papers
 from agents.reader import PaperClaims, extract_claims
@@ -39,3 +41,15 @@ def synthesiser(state: PaperMindState) -> dict:
 def critic(state: PaperMindState) -> dict:
     score, feedback = critic_score(state["draft"])
     return {"critic_score": score, "feedback": feedback, "iterations": state["iterations"] + 1}
+
+graph = StateGraph(PaperMindState)
+graph.add_node("retriever", retriever)
+graph.add_node("reader", reader)
+graph.add_node("synthesiser", synthesiser)
+graph.add_node("critic", critic)
+graph.add_edge(START, "retriever")
+graph.add_edge("retriever", "reader")
+graph.add_edge("reader", "synthesiser")
+graph.add_edge("synthesiser", "critic")
+graph.add_conditional_edges("critic", lambda state: END if state["critic_score"] >= 0.8 or state["iterations"] >= 3 else "synthesiser")
+app = graph.compile()

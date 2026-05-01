@@ -1,27 +1,22 @@
 from dotenv import load_dotenv
 
-from agents.retriever import fetch_papers
-from agents.reader import extract_claims
-
 load_dotenv()
 
+from pipeline.graph import app, initialize_state
 
 def main():
     topic = "transformer attention mechanisms"
 
     print(f"Fetching papers for topic: '{topic}'...")
-    papers = fetch_papers(topic)
-    print(f"Retrieved {len(papers)} papers.\n")
+    result = app.invoke(initialize_state(topic))
 
-    print("Extracting claims from abstracts...")
-    claims = [extract_claims(paper) for paper in papers]
+    print("\nFinal Draft:\n")
+    print(result["draft"][0]["text"])
 
-    for claim in claims:
-        print(f"\nPaper ID : {claim.paper_id}")
-        print(f"Claim    : {claim.core_claim}")
-        print(f"Method   : {claim.method}")
-        print(f"Result   : {claim.key_result}")
-
+    with open("review.md", "w") as f:
+        f.write(result["draft"][0]["text"])
+        
+    print("\nReview written to review.md")
 
 if __name__ == "__main__":
     main()
