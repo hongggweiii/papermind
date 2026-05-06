@@ -27,7 +27,7 @@ def fetch_papers(topic: str) -> list[dict]:
     """
     Fetch papers related to the given topic from Semantic Scholar.
     """
-    base_url = f"https://api.semanticscholar.org/graph/v1/paper/search"
+    base_url = "https://api.semanticscholar.org/graph/v1/paper/search"
     params = {
         "query": topic,
         "limit": 5,

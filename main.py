@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from pipeline.graph import app, initialize_state
+from pipeline.graph import app, initialize_state  # noqa: E402
 
 folder = "reviews"
 base_name = "review"

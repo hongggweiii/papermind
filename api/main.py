@@ -8,12 +8,11 @@ from pydantic import BaseModel
 
 from pipeline.graph import app, initialize_state
 
-
 class SynthesiseRequest(BaseModel):
     topic: str
 
-
-r = redis.Redis(host=os.getenv("REDIS_HOST", "localhost"), port=6379, db=0)
+# Initialize Redis client using instance from Render, with a default fallback
+r = redis.Redis(os.getenv("REDIS_URL", "redis://localhost:6379"))
 
 api = FastAPI()
 
