@@ -47,17 +47,24 @@ Ensure:
 Provide the improved multi-paragraph literature review:
 """)
 
+def _extract_text(content) -> str:
+    """Normalise LLM response content to a plain string.
+    Gemini 3 Flash returns content as either a str or list[dict] with a 'text' key."""
+    if isinstance(content, list):
+        return content[0]["text"]
+    return content
+
+
 def synthesise_paper(papers: list[PaperClaims], feedback=None) -> str:
     """
     Synthesises paper claims into a literature review.
     If feedback is provided, rewrites the draft based on critic feedback.
     """
-    # Build papers context
     papers_context = "\n".join([
         f"- Claim: {p.core_claim}\n  Method: {p.method}\n  Result: {p.key_result}"
         for p in papers
     ])
-    
+
     if feedback:
         chain = rewrite_prompt | llm
         draft = chain.invoke({
@@ -67,5 +74,5 @@ def synthesise_paper(papers: list[PaperClaims], feedback=None) -> str:
     else:
         chain = initial_prompt | llm
         draft = chain.invoke({"papers_context": papers_context}).content
-    
-    return draft
+
+    return _extract_text(draft)
